@@ -22,15 +22,17 @@ class EmailTrackerAgent:
         ],
         "INTERVIEW": [
             r"\binterview invitation\b", r"\bwould like to invite you\b", r"\bschedule a (call|chat|interview|conversation)\b",
-            r"\bcalendly\.com\b", r"\btechnical interview\b", r"\bhiring manager screen\b", r"\bvideo call\b"
+            r"\bcalendly\.com\b", r"\btechnical interview\b", r"\bhiring manager screen\b", r"\bvideo call\b",
+            r"\binvite you to explore\b", r"\bnext step(s)?\b"
         ],
         "ASSESSMENT": [
             r"\bonline assessment\b", r"\bhackerrank\b", r"\bcodility\b", r"\bcoding challenge\b",
             r"\btake-home\b", r"\btechnical test\b", r"\bcomplete the assessment\b"
         ],
         "CONFIRMATION": [
-            r"\bapplication received\b", r"\bthank you for applying\b", r"\bsuccessfully submitted\b",
-            r"\bwe have received your application\b", r"\bapplication confirmation\b"
+            r"\bapplication received\b", r"\bthank(s)? you for applying\b", r"\bsuccessfully submitted\b",
+            r"\bwe have received your application\b", r"\bapplication confirmation\b",
+            r"\bthank(s)? you for your application\b", r"\bthanks for applying\b"
         ],
         "REJECTION": [
             r"\bunfortunately\b", r"\bdecided to move forward with other\b", r"\bnot moving forward\b",
@@ -188,13 +190,25 @@ class EmailTrackerAgent:
                         sender = msg.get("From", "")
                         
                         body = ""
+                        html_body = ""
                         if msg.is_multipart():
                             for part in msg.walk():
-                                if part.get_content_type() == "text/plain":
+                                ctype = part.get_content_type()
+                                if ctype == "text/plain":
                                     body = part.get_payload(decode=True).decode(errors="ignore")
                                     break
+                                elif ctype == "text/html":
+                                    html_body = part.get_payload(decode=True).decode(errors="ignore")
                         else:
-                            body = msg.get_payload(decode=True).decode(errors="ignore")
+                            ctype = msg.get_content_type()
+                            if ctype == "text/plain":
+                                body = msg.get_payload(decode=True).decode(errors="ignore")
+                            elif ctype == "text/html":
+                                html_body = msg.get_payload(decode=True).decode(errors="ignore")
+                        
+                        if not body and html_body:
+                            # Strip HTML tags as fallback
+                            body = re.sub(r'<[^>]+>', ' ', html_body)
 
                         snippet = body[:250].replace("\n", " ").strip() if body else subject
                         res_dict = cls.process_and_sync_email(db, sender, subject, snippet, body)
