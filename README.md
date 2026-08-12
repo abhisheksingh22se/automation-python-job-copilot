@@ -1,154 +1,58 @@
-# ApplyFlow AI - LinkedIn Easy Apply Automation
+# ApplyFlow AI - Autonomous Agentic Job Copilot
 
-Fully automated LinkedIn Easy Apply bot that searches for **100% remote jobs worldwide** and applies using your resume. Built with Python + Playwright.
+ApplyFlow AI is a fully automated job application agent and tracking dashboard. It intelligently applies to LinkedIn Easy Apply jobs matching your exact criteria, tracks your applications locally, and continuously monitors your email inbox for recruiter responses.
 
-## What It Does
+Built with Python, FastAPI, Playwright, and SQLAlchemy.
 
-- Opens a real Chrome browser (not headless - LinkedIn blocks bots)
-- Authenticates with your LinkedIn session cookie
-- Searches 12 job categories: DevOps, DevSecOps, Cloud, SRE, Platform, Kubernetes, Infrastructure, Security, AWS, Terraform
-- Filters for **Remote only + Easy Apply only + Worldwide**
-- Fills all form fields automatically (experience, phone, email, resume upload, radio buttons, dropdowns, cover text)
-- Answers screening questions based on your real CV (not generic answers)
-- Takes a screenshot before each submission as proof
-- Handles multi-step forms, Review pages, and modal scrolling
+## ✨ Key Features
 
-## Quick Start
+- **Web Dashboard:** A clean, modern local web UI to monitor live application statistics, review job histories, and configure the agent.
+- **Smart LinkedIn Automation:** Authenticates using local Chrome sessions and aggressively filters for Global Remote roles while dynamically skipping Senior, Lead, or generic "Software Engineer" roles to focus on Cloud & DevOps.
+- **Automated Form Filling:** Intelligently answers complex screening questions (e.g., US work authorization, salary expectations, years of experience) using your specific profile data.
+- **Recruiter Email Sync (IMAP):** Actively connects to your email inbox to scan for application confirmations, interview invitations, and recruiter responses, automatically classifying them in the dashboard.
+- **Privacy-First:** Your local database (`app.db`), `.env` secrets, and persistent Chrome sessions are all strictly `.gitignore`'d. Placeholder defaults are used in the codebase to prevent accidental data leaks.
 
-### 1. Install Python 3.10+
+## 🚀 Quick Start
 
-Download from [python.org](https://www.python.org/downloads/) if you don't have it.
+### 1. Prerequisites
+Ensure you have Python 3.10+ installed.
 
 ### 2. Install Dependencies
-
 ```bash
-pip install playwright python-dotenv
+pip install fastapi uvicorn playwright sqlalchemy python-dotenv
 playwright install chromium
 ```
 
-### 3. Set Up Your Credentials
-
-Copy the example env file and fill in your details:
-
+### 3. Setup Configuration
+Copy the environment file and set up your base credentials:
 ```bash
 cp .env.example .env
 ```
+Add your LinkedIn and IMAP email credentials to the `.env` file. Do not hardcode your personal information into the source code; the application strictly reads from `.env` or the UI dashboard!
 
-Edit `.env` with your info:
-
-```
-LINKEDIN_EMAIL=your_email@gmail.com
-LINKEDIN_PASSWORD=your_password
-LINKEDIN_LI_AT_COOKIE=paste_cookie_here
-CANDIDATE_NAME=Your Name
-CANDIDATE_EMAIL=your_email@gmail.com
-CANDIDATE_PHONE=+1 (000) 000-0000
-CANDIDATE_LINKEDIN=https://linkedin.com/in/your-profile
-```
-
-### 4. Get Your LinkedIn li_at Cookie
-
-1. Open Chrome and go to [linkedin.com](https://www.linkedin.com) - make sure you're logged in
-2. Press **F12** to open Developer Tools
-3. Go to **Application** tab (or **Storage** in Firefox)
-4. Click **Cookies** > **https://www.linkedin.com**
-5. Find the cookie named **`li_at`**
-6. Copy its **Value** and paste it in your `.env` file
-
-> The cookie expires every few days. When the script says "Redirected to login", grab a fresh one.
-
-### 5. Add Your Resume
-
-Place your resume PDF in the project root and update the path in `apply_linkedin_now.py` line 29:
-
-```python
-RESUME_PATH = os.path.join(project_root, "Your Resume.pdf")
-```
-
-### 6. Customize Experience Answers
-
-Edit the `_get_experience_years()` function (line 50) to match YOUR real experience:
-
-```python
-def _get_experience_years(field_text):
-    t = field_text.lower()
-    if any(k in t for k in ["python", "programming"]):
-        return 3  # <-- your years of Python experience
-    if any(k in t for k in ["aws", "cloud"]):
-        return 1  # <-- your years of AWS experience
-    # ... add more as needed
-    return 1  # default fallback
-```
-
-### 7. Run It
-
+### 4. Authenticate LinkedIn (One-time Setup)
+Run the manual login helper to securely cache your session:
 ```bash
-python apply_linkedin_now.py
+python3 login.py
 ```
+A Chromium window will open. Log into LinkedIn manually (solving any CAPTCHAs). Once logged in, close the browser. The session is now saved securely in your local `data/chrome_profile` directory.
 
-A Chrome window will open. The script handles everything automatically. If LinkedIn shows a CAPTCHA or phone verification, just complete it in the browser - the script waits up to 60 seconds.
-
-## Configuration
-
-### Change Job Search Queries
-
-Edit `SEARCH_QUERIES` at line 32 in `apply_linkedin_now.py`:
-
-```python
-SEARCH_QUERIES = [
-    "DevOps Engineer",
-    "Frontend Developer",
-    "Data Scientist",
-    # Add whatever roles you want
-]
+### 5. Launch the Dashboard
+Start the local FastAPI server:
+```bash
+python3 run.py
 ```
+Open your browser and navigate to **`http://127.0.0.1:8000`**.
 
-### Change Applications Per Query
+### 6. Sync Emails & Apply
+From the dashboard, navigate to the **Settings** tab to verify your connections, and use the **Recruiter Email Sync** tab to fetch the latest application updates from your inbox.
 
-Edit line 621:
+You can launch a headless or headed application campaign directly from the dashboard or by running `python3 apply_linkedin_now.py`.
 
-```python
-results = await apply_from_search(page, query, max_applies=5)  # change 5 to whatever
-```
+## ⚙️ Configuration & Customization
+- **Negative Job Filters:** The agent natively skips roles containing terms like "software engineer", "frontend", "backend", "senior", and "lead". Modify these in `apply_linkedin_now.py`.
+- **Target Role Setup:** By default, it searches for `DevOps`, `Cloud`, `Platform`, and `Site Reliability Engineer`. 
+- **Salary & Sponsorship:** The agent automatically declines US sponsorship and sets competitive global remote salary expectations. Modify `_safe_fill()` logic to tune this.
 
-### Change Default Answers
-
-In `_fill_form_fields()` (line 99), customize:
-- **Salary expectation**: line 147 (default: "120000")
-- **GPA**: line 149 (default: "3.7")
-- **GitHub**: line 153
-- **Website/Portfolio**: line 155
-- **Cover letter text**: line 171
-
-## Files
-
-```
-apply_linkedin_now.py    # Main automation script (run this)
-.env                     # Your credentials (DO NOT SHARE)
-.env.example             # Template for .env
-CV 2026.pdf              # Your resume PDF
-requirements_local.txt   # Minimal pip dependencies
-data/screenshots/        # Proof screenshots (auto-created)
-data/chrome_profile/     # Browser session data (auto-created)
-```
-
-## Troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| "Redirected to login" | Your li_at cookie expired. Get a fresh one from browser DevTools |
-| "No matching jobs found" | Try broader search queries, or LinkedIn may be rate-limiting |
-| Blank browser window | Make sure `headless=False` is set (line 545) |
-| Form gets stuck | Some jobs have custom questions the bot can't answer. It auto-skips these |
-| CAPTCHA appears | Complete it manually in the browser window. Script waits for you |
-
-## Important Notes
-
-- **Run in headed mode only** - LinkedIn detects and blocks headless browsers
-- **Don't run 24/7** - LinkedIn may flag your account for suspicious activity
-- **Review screenshots** in `data/screenshots/` to verify applications went through correctly
-- **Your `.env` file contains secrets** - never commit or share it
-
-## License
-
-MIT - Use at your own risk. This tool is for educational purposes. LinkedIn may restrict accounts that use automation.
+## 🔒 Security Notice
+Do not commit your `app.db`, `chrome_profile`, or `.env` files. The repository uses generic placeholders (e.g., `candidate@example.com`) in the source code to ensure your personal data is never pushed publicly.
