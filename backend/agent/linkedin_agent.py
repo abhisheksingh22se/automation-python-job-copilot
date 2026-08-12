@@ -391,23 +391,72 @@ class LinkedInAgent:
 
             await asyncio.sleep(2.0)
 
-            if "login" in page.url or "authwall" in page.url or "checkpoint" in page.url:
-                await emit("ERROR", "Redirected to login. Session may be expired.")
+            # Check if redirected to login or verification wall
+            current_url = page.url
+            if "login" in current_url or "authwall" in current_url or "checkpoint" in current_url:
+                await emit("ERROR", "Redirected to login/verification screen. Session may be expired.")
+                await page.screenshot(path=screenshot_full_path, full_page=True)
                 await browser.close()
                 await p.stop()
                 return {
                     "success": False,
                     "error": "Session redirect",
                     "applied_at": datetime.now(timezone.utc).isoformat(),
-                    "screenshot_path": "",
-                    "notes": "Redirected to login"
+                    "screenshot_path": relative_screenshot,
+                    "notes": "Redirected to LinkedIn login/verification wall. Session cookie may have expired."
                 }
 
+            # Check if page content contains rate limit indicators (e.g. HTTP 429)
+            try:
+                page_title = await page.title()
+                page_content = await page.content()
+                if "429" in page_title or "HTTP ERROR 429" in page_content or "too many requests" in page_content.lower():
+                    await emit("ERROR", "LinkedIn rate limit (HTTP 429) page detected.")
+                    await page.screenshot(path=screenshot_full_path, full_page=True)
+                    await browser.close()
+                    await p.stop()
+                    return {
+                        "success": False,
+                        "error": "Rate limit block",
+                        "applied_at": datetime.now(timezone.utc).isoformat(),
+                        "screenshot_path": relative_screenshot,
+                        "notes": "LinkedIn returned HTTP 429: Too Many Requests. Rate limit block detected."
+                    }
+            except Exception:
+                pass
+
             company_lower = company.lower().strip()
-            job_cards = await page.query_selector_all(
-                ".job-card-container, .jobs-search-results__list-item, "
-                ".scaffold-layout__list-item, li.ember-view.occludable-update"
-            )
+            try:
+                job_cards = await page.query_selector_all(
+                    ".job-card-container, .jobs-search-results__list-item, "
+                    ".scaffold-layout__list-item, li.ember-view.occludable-update"
+                )
+            except Exception as e:
+                # Catch destroyed context or mid-query navigation crash
+                current_url = page.url
+                if "login" in current_url or "authwall" in current_url or "checkpoint" in current_url:
+                    await emit("ERROR", "Redirected to login wall during card query.")
+                    error_msg = "Session redirect"
+                    notes = "Redirected to login wall."
+                elif "429" in current_url:
+                    await emit("ERROR", "Rate limited during card query.")
+                    error_msg = "Rate limit block"
+                    notes = "LinkedIn rate limit page detected."
+                else:
+                    await emit("ERROR", f"Navigation error during card query: {e}")
+                    error_msg = "Navigation crash"
+                    notes = f"Navigation error: {e}"
+
+                await page.screenshot(path=screenshot_full_path, full_page=True)
+                await browser.close()
+                await p.stop()
+                return {
+                    "success": False,
+                    "error": error_msg,
+                    "applied_at": datetime.now(timezone.utc).isoformat(),
+                    "screenshot_path": relative_screenshot,
+                    "notes": notes
+                }
 
             clicked_right_card = False
             for card in job_cards[:15]:
