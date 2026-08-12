@@ -172,12 +172,13 @@ class EmailTrackerAgent:
             mail.login(settings.imap_username, settings.imap_password)
             mail.select("inbox")
 
-            # Search all recent emails
-            status, messages = mail.search(None, "ALL")
+            # Search for emails from the last 5 days to optimize network fetch time
+            since_date = (datetime.utcnow() - timedelta(days=5)).strftime("%d-%b-%Y")
+            status, messages = mail.search(None, f'(SINCE "{since_date}")')
             mail_ids = messages[0].split()
             
             processed = 0
-            for m_id in mail_ids[-800:]:  # Scan the last 800 emails in the inbox
+            for m_id in mail_ids[-150:]:  # Within the last 5 days, scan up to 150 emails
                 res, msg_data = mail.fetch(m_id, "(RFC822)")
                 for response_part in msg_data:
                     if isinstance(response_part, tuple):
