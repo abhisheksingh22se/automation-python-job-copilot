@@ -18,7 +18,6 @@ async def main():
         context = await p.chromium.launch_persistent_context(
             user_data_dir=user_data_dir,
             headless=False,
-            channel="chrome",
             viewport={"width": 1366, "height": 900},
             locale="en-US",
             timezone_id="America/New_York",
