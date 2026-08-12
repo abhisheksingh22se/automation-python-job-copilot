@@ -207,9 +207,9 @@ class EmailTrackerAgent:
                                 body = msg.get_payload(decode=True).decode(errors="ignore")
                             elif ctype == "text/html":
                                 html_body = msg.get_payload(decode=True).decode(errors="ignore")
-                        
                         if not body and html_body:
-                            # Strip HTML tags as fallback
+                            # Strip CSS styles and HTML tags as fallback
+                            html_body = re.sub(r'<style.*?>.*?</style>', ' ', html_body, flags=re.DOTALL | re.IGNORECASE)
                             body = re.sub(r'<[^>]+>', ' ', html_body)
 
                         snippet = body[:250].replace("\n", " ").strip() if body else subject
