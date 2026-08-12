@@ -18,8 +18,23 @@ async def main():
         context = await p.chromium.launch_persistent_context(
             user_data_dir=user_data_dir,
             headless=False,
+            channel="chrome",
             viewport={"width": 1366, "height": 900},
+            locale="en-US",
+            timezone_id="America/New_York",
             ignore_https_errors=True,
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-infobars",
+                "--disable-dev-shm-usage",
+                "--no-first-run",
+                "--no-zygote",
+                "--disable-gpu",
+            ],
+            ignore_default_args=["--enable-automation"]
         )
         page = context.pages[0] if context.pages else await context.new_page()
         await page.goto("https://www.linkedin.com/feed/")
