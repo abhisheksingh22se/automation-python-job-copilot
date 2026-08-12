@@ -336,16 +336,6 @@ class LinkedInAgent:
         title = job.get("title", "Remote Engineer")
         url = job.get("url", "")
 
-        li_at = settings.get("linkedin_li_at_cookie", "").strip()
-        if not li_at:
-            await emit("ERROR", "No LinkedIn session cookie. Cannot apply via Easy Apply.")
-            return {
-                "success": False,
-                "error": "No LinkedIn session cookie configured.",
-                "applied_at": datetime.now(timezone.utc).isoformat(),
-                "screenshot_path": "",
-                "notes": "Missing li_at cookie"
-            }
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         sanitized_company = "".join(c for c in company if c.isalnum() or c in ('_', '-'))
