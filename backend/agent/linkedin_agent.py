@@ -34,19 +34,40 @@ class LinkedInAgent:
         p = await async_playwright().start()
         is_cloud = bool(os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("RENDER") or os.environ.get("FLY_APP_NAME"))
         use_headless = is_cloud and not force_headed
-        launch_args = dict(headless=use_headless, args=cls.STEALTH_ARGS)
-        try:
-            browser = await p.chromium.launch(channel="chrome", **launch_args)
-        except Exception:
-            browser = await p.chromium.launch(**launch_args)
-        context = await browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-            viewport={"width": 1366, "height": 900},
-            locale="en-US",
-            timezone_id="America/New_York",
-            ignore_https_errors=True,
+        
+        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        user_data_dir = os.path.join(project_root, "data", "chrome_profile")
+        os.makedirs(user_data_dir, exist_ok=True)
+        
+        launch_args = dict(
+            headless=use_headless, 
+            args=cls.STEALTH_ARGS,
+            ignore_default_args=["--enable-automation"]
         )
-        page = await context.new_page()
+        
+        try:
+            context = await p.chromium.launch_persistent_context(
+                user_data_dir=user_data_dir,
+                channel="chrome" if not is_cloud else None,
+                viewport={"width": 1366, "height": 900},
+                locale="en-US",
+                timezone_id="America/New_York",
+                ignore_https_errors=True,
+                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+                **launch_args
+            )
+        except Exception:
+            context = await p.chromium.launch_persistent_context(
+                user_data_dir=user_data_dir,
+                viewport={"width": 1366, "height": 900},
+                locale="en-US",
+                timezone_id="America/New_York",
+                ignore_https_errors=True,
+                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+                **launch_args
+            )
+            
+        page = context.pages[0] if context.pages else await context.new_page()
 
         await page.add_init_script("""
             Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
@@ -56,45 +77,52 @@ class LinkedInAgent:
             Object.defineProperty(navigator, 'maxTouchPoints', {get: () => 0});
         """)
 
-        li_at = settings.get("linkedin_li_at_cookie", "").strip()
-        if li_at and li_at != "***":
-            try:
-                await page.goto("https://www.linkedin.com/login", timeout=15000, wait_until="domcontentloaded")
-                await asyncio.sleep(1.5)
-            except Exception:
-                pass
+        # Check if already logged in via persistent session cookies
+        logged_in = False
+        try:
+            await page.goto("https://www.linkedin.com/feed/", timeout=20000, wait_until="commit")
+            await asyncio.sleep(2.0)
+            if "login" not in page.url and "authwall" not in page.url and "checkpoint" not in page.url:
+                logged_in = True
+        except Exception:
+            pass
 
-            await context.add_cookies([{
-                "name": "li_at",
-                "value": li_at,
-                "domain": ".linkedin.com",
-                "path": "/",
-            }])
-
-            try:
-                await page.goto("https://www.linkedin.com/feed/", timeout=20000, wait_until="domcontentloaded")
-                await asyncio.sleep(2.5)
-            except Exception:
-                pass
-
-            if "login" in page.url or "authwall" in page.url:
+        # Fallback to cookie injection if not logged in
+        if not logged_in:
+            li_at = settings.get("linkedin_li_at_cookie", "").strip()
+            if li_at and li_at != "***":
                 try:
-                    await page.goto("https://www.linkedin.com/feed/", timeout=15000, wait_until="commit")
-                    await asyncio.sleep(2.0)
+                    await page.goto("https://www.linkedin.com/login", timeout=15000, wait_until="domcontentloaded")
+                    await asyncio.sleep(1.5)
                 except Exception:
                     pass
 
-        return p, browser, context, page
+                await context.add_cookies([{
+                    "name": "li_at",
+                    "value": li_at,
+                    "domain": ".linkedin.com",
+                    "path": "/",
+                }])
+
+                try:
+                    await page.goto("https://www.linkedin.com/feed/", timeout=20000, wait_until="commit")
+                    await asyncio.sleep(2.5)
+                    if "login" not in page.url and "authwall" not in page.url and "checkpoint" not in page.url:
+                        logged_in = True
+                except Exception:
+                    pass
+
+        # Browser object wrapper for compat
+        class BrowserContextWrapper:
+            def __init__(self, ctx):
+                self.ctx = ctx
+            async def close(self):
+                await self.ctx.close()
+
+        return p, BrowserContextWrapper(context), context, page
 
     @classmethod
     async def verify_connection(cls, settings: Dict[str, Any]) -> Dict[str, Any]:
-        li_at = settings.get("linkedin_li_at_cookie", "").strip()
-        if not li_at:
-            return {
-                "connected": False,
-                "message": "No LinkedIn li_at cookie provided. Get it from browser DevTools > Application > Cookies > linkedin.com."
-            }
-
         try:
             p, browser, context, page = await cls._create_warmed_browser(settings)
 
@@ -133,9 +161,15 @@ class LinkedInAgent:
                     "message": f"Successfully authenticated with LinkedIn as {profile_name}."
                 }
             else:
+                li_at = settings.get("linkedin_li_at_cookie", "").strip()
+                if not li_at:
+                    msg = "No active session in Chrome profile and no li_at cookie provided. Please log in manually using 'python3 login.py'."
+                else:
+                    msg = "LinkedIn session cookie expired or invalid. Please refresh your li_at cookie or log in manually using the login helper."
+
                 return {
                     "connected": False,
-                    "message": "LinkedIn session cookie expired or invalid. Please refresh your li_at cookie."
+                    "message": msg
                 }
         except Exception as e:
             return {
