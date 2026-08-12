@@ -597,157 +597,167 @@ class LinkedInAgent:
                 await emit("MODAL_STEP", f"Processing Easy Apply step {step_num}...")
                 await asyncio.sleep(1.2)
 
-                for phone_input in await page.query_selector_all("input[id*='phone'], input[name*='phone'], input[id*='phoneNumber']"):
-                    try:
-                        val = await phone_input.input_value()
-                        if not val or len(val) < 5:
-                            await phone_input.fill(candidate_phone)
-                    except Exception:
-                        pass
-
-                for email_input in await page.query_selector_all("input[type='email'], input[id*='email'], input[name*='email']"):
-                    try:
-                        val = await email_input.input_value()
-                        if not val:
-                            await email_input.fill(candidate_email)
-                    except Exception:
-                        pass
-
-                if resume_pdf_path and os.path.exists(resume_pdf_path):
-                    for file_input in await page.query_selector_all("input[type='file']"):
+                try:
+                    for phone_input in await page.query_selector_all("input[id*='phone'], input[name*='phone'], input[id*='phoneNumber']"):
                         try:
-                            await file_input.set_input_files(resume_pdf_path)
-                            await asyncio.sleep(1.0)
+                            val = await phone_input.input_value()
+                            if not val or len(val) < 5:
+                                await phone_input.fill(candidate_phone)
                         except Exception:
                             pass
 
-                for inp in await page.query_selector_all("input[type='text'], input[type='number']"):
-                    try:
-                        val = await inp.input_value()
-                        if val:
-                            continue
-                        label_text = ""
-                        inp_id = await inp.get_attribute("id") or ""
-                        if inp_id:
-                            label_el = await page.query_selector(f"label[for='{inp_id}']")
-                            if label_el:
-                                label_text = (await label_el.inner_text()).strip().lower()
+                    for email_input in await page.query_selector_all("input[type='email'], input[id*='email'], input[name*='email']"):
+                        try:
+                            val = await email_input.input_value()
+                            if not val:
+                                await email_input.fill(candidate_email)
+                        except Exception:
+                            pass
 
-                        aria_label = (await inp.get_attribute("aria-label") or "").lower()
-                        combined = f"{label_text} {aria_label} {inp_id.lower()}"
+                    if resume_pdf_path and os.path.exists(resume_pdf_path):
+                        for file_input in await page.query_selector_all("input[type='file']"):
+                            try:
+                                await file_input.set_input_files(resume_pdf_path)
+                                await asyncio.sleep(1.0)
+                            except Exception:
+                                pass
 
-                        if any(k in combined for k in ["year", "experience", "how many"]):
-                            await inp.fill("5")
-                        elif "city" in combined or "location" in combined:
-                            await inp.fill("Remote")
-                        elif "salary" in combined or "compensation" in combined or "pay" in combined:
-                            await inp.fill("155000")
-                        elif "gpa" in combined or "grade" in combined:
-                            await inp.fill("3.8")
-                        elif "linkedin" in combined:
-                            await inp.fill(profile.get("linkedin_url", ""))
-                        elif "github" in combined:
-                            await inp.fill(profile.get("github_url", ""))
-                        elif "website" in combined or "portfolio" in combined:
-                            await inp.fill(profile.get("portfolio_url", ""))
-                        else:
-                            await inp.fill("5")
-                    except Exception:
-                        pass
-
-                for ta in await page.query_selector_all("textarea"):
-                    try:
-                        val = await ta.input_value()
-                        if not val:
-                            answer = f"With 5+ years of DevSecOps and cloud infrastructure experience including Kubernetes, AWS, Terraform, and Python, I am confident in delivering high-impact results for {company}."
+                    for inp in await page.query_selector_all("input[type='text'], input[type='number']"):
+                        try:
+                            val = await inp.input_value()
+                            if val:
+                                continue
                             label_text = ""
-                            ta_id = await ta.get_attribute("id") or ""
-                            if ta_id:
-                                label_el = await page.query_selector(f"label[for='{ta_id}']")
+                            inp_id = await inp.get_attribute("id") or ""
+                            if inp_id:
+                                label_el = await page.query_selector(f"label[for='{inp_id}']")
                                 if label_el:
                                     label_text = (await label_el.inner_text()).strip().lower()
-                            for q_key, q_ans in qa_bank.items():
-                                if any(word in label_text for word in q_key.lower().split()[:3]):
-                                    answer = q_ans
-                                    break
-                            await ta.fill(answer)
-                    except Exception:
-                        pass
 
-                for r in await page.query_selector_all("input[type='radio'][value='Yes'], input[type='radio'][value='true']"):
-                    try:
-                        await r.check()
-                    except Exception:
-                        pass
+                            aria_label = (await inp.get_attribute("aria-label") or "").lower()
+                            combined = f"{label_text} {aria_label} {inp_id.lower()}"
 
-                for sel in await page.query_selector_all("select"):
-                    try:
-                        options = await sel.query_selector_all("option")
-                        if len(options) > 1:
-                            last_option = options[-1]
-                            val = await last_option.get_attribute("value")
-                            if val:
-                                await sel.select_option(val)
-                    except Exception:
-                        pass
-
-                submit_btn = None
-                for s_sel in [
-                    "button[aria-label*='Submit application']",
-                    "button:has-text('Submit application')",
-                    "button:has-text('Submit')",
-                ]:
-                    submit_btn = await page.query_selector(s_sel)
-                    if submit_btn:
-                        break
-
-                if submit_btn:
-                    await page.screenshot(path=screenshot_full_path, full_page=True)
-                    await emit("SCREENSHOT_CAPTURED", "Captured pre-submission screenshot.", relative_screenshot)
-
-                    if dry_run:
-                        await emit("DRY_RUN", f"Dry-run: Would submit for {title} at {company}.")
-                    else:
-                        await emit("SUBMITTING", f"Submitting Easy Apply for {title} at {company}...")
-                        try:
-                            await submit_btn.click()
-                            await asyncio.sleep(2.5)
+                            if any(k in combined for k in ["year", "experience", "how many"]):
+                                await inp.fill("5")
+                            elif "city" in combined or "location" in combined:
+                                await inp.fill("Remote")
+                            elif "salary" in combined or "compensation" in combined or "pay" in combined:
+                                await inp.fill("155000")
+                            elif "gpa" in combined or "grade" in combined:
+                                await inp.fill("3.8")
+                            elif "linkedin" in combined:
+                                await inp.fill(profile.get("linkedin_url", ""))
+                            elif "github" in combined:
+                                await inp.fill(profile.get("github_url", ""))
+                            elif "website" in combined or "portfolio" in combined:
+                                await inp.fill(profile.get("portfolio_url", ""))
+                            else:
+                                await inp.fill("5")
                         except Exception:
                             pass
-                        await emit("SUCCESS", f"Submitted LinkedIn Easy Apply for {title} at {company}!")
 
-                    await browser.close()
-                    await p.stop()
-                    return {
-                        "success": True,
-                        "screenshot_path": relative_screenshot,
-                        "applied_at": datetime.now(timezone.utc).isoformat(),
-                        "notes": "Submitted via LinkedIn Easy Apply",
-                    }
+                    for ta in await page.query_selector_all("textarea"):
+                        try:
+                            val = await ta.input_value()
+                            if not val:
+                                answer = f"With 5+ years of DevSecOps and cloud infrastructure experience including Kubernetes, AWS, Terraform, and Python, I am confident in delivering high-impact results for {company}."
+                                label_text = ""
+                                ta_id = await ta.get_attribute("id") or ""
+                                if ta_id:
+                                    label_el = await page.query_selector(f"label[for='{ta_id}']")
+                                    if label_el:
+                                        label_text = (await label_el.inner_text()).strip().lower()
+                                for q_key, q_ans in qa_bank.items():
+                                    if any(word in label_text for word in q_key.lower().split()[:3]):
+                                        answer = q_ans
+                                        break
+                                await ta.fill(answer)
+                        except Exception:
+                            pass
 
-                for nav_sel in [
-                    "button[aria-label*='Review']",
-                    "button:has-text('Review')",
-                    "button[aria-label*='Continue to next']",
-                    "button[aria-label*='Continue']",
-                    "button:has-text('Next')",
-                    "button:has-text('Continue')",
-                    "footer button[data-easy-apply-next-button]",
-                    ".jobs-easy-apply-footer button.artdeco-button--primary",
-                ]:
-                    try:
-                        nav_btn = await page.query_selector(nav_sel)
-                        if nav_btn and await nav_btn.is_visible():
-                            await nav_btn.click()
-                            await emit("MODAL_NAV", f"Clicked navigation: {nav_sel.split(':')[-1][:30]}")
-                            await asyncio.sleep(2.0)
+                    for r in await page.query_selector_all("input[type='radio'][value='Yes'], input[type='radio'][value='true']"):
+                        try:
+                            await r.check()
+                        except Exception:
+                            pass
+
+                    for sel in await page.query_selector_all("select"):
+                        try:
+                            options = await sel.query_selector_all("option")
+                            if len(options) > 1:
+                                last_option = options[-1]
+                                val = await last_option.get_attribute("value")
+                                if val:
+                                    await sel.select_option(val)
+                        except Exception:
+                            pass
+
+                    submit_btn = None
+                    for s_sel in [
+                        "button[aria-label*='Submit application']",
+                        "button:has-text('Submit application')",
+                        "button:has-text('Submit')",
+                    ]:
+                        submit_btn = await page.query_selector(s_sel)
+                        if submit_btn:
                             break
-                    except Exception:
+
+                    if submit_btn:
+                        await page.screenshot(path=screenshot_full_path, full_page=True)
+                        await emit("SCREENSHOT_CAPTURED", "Captured pre-submission screenshot.", relative_screenshot)
+
+                        if dry_run:
+                            await emit("DRY_RUN", f"Dry-run: Would submit for {title} at {company}.")
+                        else:
+                            await emit("SUBMITTING", f"Submitting Easy Apply for {title} at {company}...")
+                            try:
+                                await submit_btn.click()
+                                await asyncio.sleep(2.5)
+                            except Exception:
+                                pass
+                            await emit("SUCCESS", f"Submitted LinkedIn Easy Apply for {title} at {company}!")
+
+                        await browser.close()
+                        await p.stop()
+                        return {
+                            "success": True,
+                            "screenshot_path": relative_screenshot,
+                            "applied_at": datetime.now(timezone.utc).isoformat(),
+                            "notes": "Submitted via LinkedIn Easy Apply",
+                        }
+
+                    for nav_sel in [
+                        "button[aria-label*='Review']",
+                        "button:has-text('Review')",
+                        "button[aria-label*='Continue to next']",
+                        "button[aria-label*='Continue']",
+                        "button:has-text('Next')",
+                        "button:has-text('Continue')",
+                        "footer button[data-easy-apply-next-button]",
+                        ".jobs-easy-apply-footer button.artdeco-button--primary",
+                    ]:
+                        try:
+                            nav_btn = await page.query_selector(nav_sel)
+                            if nav_btn and await nav_btn.is_visible():
+                                await nav_btn.click()
+                                await emit("MODAL_NAV", f"Clicked navigation: {nav_sel.split(':')[-1][:30]}")
+                                await asyncio.sleep(2.0)
+                                break
+                        except Exception:
+                            continue
+                    else:
+                        await page.screenshot(path=screenshot_full_path, full_page=True)
+                        await emit("MODAL_STUCK", "No navigation button found. Capturing state.")
+                        break
+
+                except Exception as step_err:
+                    err_msg = str(step_err)
+                    if "destroyed" in err_msg or "navigation" in err_msg or "context" in err_msg:
+                        await emit("MODAL_NAV_WAIT", "Page navigation or reload detected. Waiting for frame to settle...")
+                        await asyncio.sleep(2.5)
                         continue
-                else:
-                    await page.screenshot(path=screenshot_full_path, full_page=True)
-                    await emit("MODAL_STUCK", "No navigation button found. Capturing state.")
-                    break
+                    else:
+                        raise step_err
 
             await browser.close()
             await p.stop()
