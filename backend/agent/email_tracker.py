@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional, Tuple
 from sqlalchemy.orm import Session
-from backend.models import EmailSyncLog, JobListing, JobApplication, SystemSettings
+from backend.models import EmailSyncLog, JobListing, JobApplication, UserProfile, SystemSettings
 
 
 class EmailTrackerAgent:
