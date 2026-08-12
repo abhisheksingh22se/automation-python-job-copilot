@@ -174,7 +174,7 @@ class EmailTrackerAgent:
             mail_ids = messages[0].split()
             
             processed = 0
-            for m_id in mail_ids[-40:]:  # Scan the last 40 emails in the inbox
+            for m_id in mail_ids[-150:]:  # Scan the last 150 emails in the inbox
                 res, msg_data = mail.fetch(m_id, "(RFC822)")
                 for response_part in msg_data:
                     if isinstance(response_part, tuple):
