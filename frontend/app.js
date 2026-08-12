@@ -825,6 +825,15 @@ class ApplyFlowApp {
             document.getElementById("set-imap-port").value = this.settings.imap_port || 993;
             document.getElementById("set-imap-user").value = this.settings.imap_username || "";
 
+            const imapPassInput = document.getElementById("set-imap-pass");
+            if (imapPassInput) {
+                if (this.settings.has_imap_password) {
+                    imapPassInput.value = "••••••••••••";
+                } else {
+                    imapPassInput.value = "";
+                }
+            }
+
             if (this.settings.imap_username) {
                 document.getElementById("email-inbox-user-display").innerText = `Connected: ${this.settings.imap_username} (IMAP SSL)`;
             }
