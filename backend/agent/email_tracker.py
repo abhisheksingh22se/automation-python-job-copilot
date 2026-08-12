@@ -2,7 +2,7 @@ import imaplib
 import email
 from email.header import decode_header
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import List, Dict, Any, Optional, Tuple
 from sqlalchemy.orm import Session
 from backend.models import EmailSyncLog, JobListing, JobApplication, UserProfile, SystemSettings
