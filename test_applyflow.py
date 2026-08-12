@@ -166,9 +166,10 @@ class TestApplyFlowSystem(unittest.IsolatedAsyncioTestCase):
             error_val = result.get("error", "")
             notes_val = result.get("notes", "")
             is_external_block = (
-                error_val in ["Rate limit block", "Session redirect", "Job page did not load"]
+                error_val in ["Rate limit block", "Session redirect", "Job page did not load", "Session expired"]
                 or "rate limit" in notes_val.lower()
                 or "cookie may have expired" in notes_val.lower()
+                or "session cookie expired" in notes_val.lower()
                 or "did not reach submission" in notes_val.lower()
                 or "could not load linkedin" in notes_val.lower()
             )
