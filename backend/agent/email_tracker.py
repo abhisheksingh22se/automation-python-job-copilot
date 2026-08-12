@@ -58,7 +58,7 @@ class EmailTrackerAgent:
         text = f"{sender} {subject} {body}".lower()
         jobs = db.query(JobListing).all()
         for job in jobs:
-            company_clean = job.company.lower().replace("inc", "").replace("ai", "").replace("technologies", "").strip()
+            company_clean = re.sub(r'\b(inc|ltd|corp|llc|co|technologies|ai)\b', '', job.company.lower()).strip()
             if len(company_clean) > 2 and re.search(r'\b' + re.escape(company_clean) + r'\b', text):
                 return job
         return None
