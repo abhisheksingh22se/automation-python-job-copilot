@@ -340,7 +340,7 @@ def init_db():
                 db.add(app)
 
         # Seed sample recruiter email logs if empty
-        if db.query(EmailSyncLog).count() == 0:
+        if db.query(EmailSyncLog).count() == 0 and db.query(JobListing).count() == 0:
             sample_emails = [
                 {
                     "sender": "recruiting@anthropic.com",
@@ -411,13 +411,16 @@ def init_db():
                 }
             ]
 
+            first_name = env_name.split()[0] if env_name else "Candidate"
             for email_data in sample_emails:
                 matched_job = db.query(JobListing).filter(JobListing.company.ilike(f"%{email_data['matched_company']}%")).first()
+                snippet = email_data["snippet"].replace("Alex", first_name)
+                full_body = email_data["full_body"].replace("Alex", first_name)
                 log = EmailSyncLog(
                     sender=email_data["sender"],
-                    subject=email_data["subject"],
-                    snippet=email_data["snippet"],
-                    full_body=email_data["full_body"],
+                    subject=email_data["subject"].replace("Alex", first_name),
+                    snippet=snippet,
+                    full_body=full_body,
                     classification=email_data["classification"],
                     matched_company=email_data["matched_company"],
                     matched_job_id=matched_job.id if matched_job else None,
