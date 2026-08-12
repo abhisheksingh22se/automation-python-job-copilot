@@ -10,8 +10,12 @@ data/*.db
 data/screenshots/*.png
 data/chrome_profile/
 data/chrome_profile_test/
+data/resumes/test_resume.pdf
 data/resumes/
 node_modules/
 .pytest_cache/
 *.zip
 scratch/
+CV 2026.docx
+CV 2026.pdf
+*.docx
