@@ -1,6 +1,7 @@
 import os
 import json
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from backend.models import Base, UserProfile, JobListing, JobApplication, EmailSyncLog, SystemSettings
@@ -9,6 +10,8 @@ DB_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
 os.makedirs(DB_DIR, exist_ok=True)
 os.makedirs(os.path.join(DB_DIR, "resumes"), exist_ok=True)
 os.makedirs(os.path.join(DB_DIR, "screenshots"), exist_ok=True)
+
+load_dotenv(os.path.join(DB_DIR, "..", ".env"))
 
 DB_PATH = os.path.join(DB_DIR, "applyflow.db")
 DATABASE_URL = f"sqlite:///{DB_PATH}"
@@ -78,6 +81,22 @@ def init_db():
         if not profile:
             profile = UserProfile()
             db.add(profile)
+            db.flush()
+
+        # Sync profile with environmental variables if provided
+        env_name = os.environ.get("CANDIDATE_NAME")
+        env_email = os.environ.get("CANDIDATE_EMAIL")
+        env_phone = os.environ.get("CANDIDATE_PHONE")
+        env_linkedin = os.environ.get("CANDIDATE_LINKEDIN")
+
+        if env_name:
+            profile.full_name = env_name
+        if env_email:
+            profile.email = env_email
+        if env_phone:
+            profile.phone = env_phone
+        if env_linkedin:
+            profile.linkedin_url = env_linkedin
 
         # Seed sample job listings if empty
         if db.query(JobListing).count() == 0:
