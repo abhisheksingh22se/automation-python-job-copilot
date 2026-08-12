@@ -100,23 +100,12 @@ def init_db():
 
         # Clean up any historical "Alex Morgan" references in job listings and applications
         if env_name and env_name != "Alex Morgan":
-            listings = db.query(JobListing).all()
-            for jl in listings:
-                if jl.cover_letter and "Alex Morgan" in jl.cover_letter:
-                    jl.cover_letter = jl.cover_letter.replace("Alex Morgan", env_name)
-                if jl.custom_answers:
-                    new_answers = {}
-                    for k, v in jl.custom_answers.items():
-                        if isinstance(v, str):
-                            new_answers[k] = v.replace("Alex Morgan", env_name)
-                        else:
-                            new_answers[k] = v
-                    jl.custom_answers = new_answers
-
             applications = db.query(JobApplication).all()
             for ja in applications:
-                if ja.cover_letter and "Alex Morgan" in ja.cover_letter:
-                    ja.cover_letter = ja.cover_letter.replace("Alex Morgan", env_name)
+                if ja.tailored_cover_letter and "Alex Morgan" in ja.tailored_cover_letter:
+                    ja.tailored_cover_letter = ja.tailored_cover_letter.replace("Alex Morgan", env_name)
+                if ja.custom_answers_json and "Alex Morgan" in ja.custom_answers_json:
+                    ja.custom_answers_json = ja.custom_answers_json.replace("Alex Morgan", env_name)
             db.flush()
 
         # Seed sample job listings if empty
