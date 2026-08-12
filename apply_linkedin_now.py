@@ -551,28 +551,41 @@ async def main():
     browser = None
     page = context.pages[0] if context.pages else await context.new_page()
 
-    print("\n  Authenticating with LinkedIn...", flush=True)
-    try:
-        await page.goto("https://www.linkedin.com", timeout=15000, wait_until="commit")
-        await asyncio.sleep(2.0)
-    except Exception:
-        pass
-
-    await context.add_cookies([{
-        "name": "li_at",
-        "value": LI_AT,
-        "domain": ".linkedin.com",
-        "path": "/",
-    }])
-
     logged_in = False
+    # Check if we are already logged in via persistent Chrome session cookies
+    print("\n  Checking active session...", flush=True)
     try:
         await page.goto("https://www.linkedin.com/feed/", timeout=20000, wait_until="commit")
         await asyncio.sleep(4.0)
-        if "login" not in page.url and "authwall" not in page.url:
+        if "login" not in page.url and "authwall" not in page.url and "checkpoint" not in page.url:
             logged_in = True
+            print("  Active session restored from Chrome profile storage.", flush=True)
     except Exception as e:
-        print(f"  Feed navigation error: {e}", flush=True)
+        print(f"  Initial session check warning: {e}", flush=True)
+
+    if not logged_in:
+        print("  Session not active. Injecting cookie from .env...", flush=True)
+        try:
+            await page.goto("https://www.linkedin.com", timeout=15000, wait_until="commit")
+            await asyncio.sleep(2.0)
+        except Exception:
+            pass
+
+        await context.add_cookies([{
+            "name": "li_at",
+            "value": LI_AT,
+            "domain": ".linkedin.com",
+            "path": "/",
+        }])
+
+        try:
+            await page.goto("https://www.linkedin.com/feed/", timeout=20000, wait_until="commit")
+            await asyncio.sleep(4.0)
+            if "login" not in page.url and "authwall" not in page.url and "checkpoint" not in page.url:
+                logged_in = True
+                print("  Successfully logged in via .env cookie.", flush=True)
+        except Exception as e:
+            print(f"  Post-cookie feed navigation error: {e}", flush=True)
 
     if not logged_in:
         li_email = os.environ.get("LINKEDIN_EMAIL", "")
