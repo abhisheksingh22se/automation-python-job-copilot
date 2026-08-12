@@ -771,8 +771,10 @@ class ApplyFlowApp {
         if (!this.currentEditingJobId) return;
         const job = this.jobs.find(j => j.id === this.currentEditingJobId);
         if (!job) return;
-        const safe = job.company.replace(/[^a-zA-Z0-9_-]/g, "_");
-        const filename = `Alex_Morgan_Resume_${safe}.pdf`;
+        const name = this.profile && this.profile.full_name ? this.profile.full_name : "Candidate";
+        const safeName = name.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_-]/g, "");
+        const safeCompany = job.company.replace(/[^a-zA-Z0-9_-]/g, "");
+        const filename = `${safeName}_Resume_${safeCompany}.pdf`;
         window.open(`/data/resumes/${filename}`, "_blank");
     }
 
