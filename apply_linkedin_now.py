@@ -24,9 +24,9 @@ except ImportError:
 from playwright.async_api import async_playwright
 
 LI_AT = os.environ.get("LINKEDIN_LI_AT_COOKIE", "").strip()
-CANDIDATE_EMAIL = os.environ.get("CANDIDATE_EMAIL", "abhisheksingh22se@gmail.com")
-CANDIDATE_PHONE = os.environ.get("CANDIDATE_PHONE", "+1 (334) 807-6582")
-CANDIDATE_LINKEDIN = os.environ.get("CANDIDATE_LINKEDIN", "https://linkedin.com/in/abhisheksingh22sep")
+CANDIDATE_EMAIL = os.environ.get("CANDIDATE_EMAIL", "candidate@example.com")
+CANDIDATE_PHONE = os.environ.get("CANDIDATE_PHONE", "+1 (555) 000-0000")
+CANDIDATE_LINKEDIN = os.environ.get("CANDIDATE_LINKEDIN", "https://linkedin.com/in/username")
 RESUME_PATH = os.path.join(project_root, "CV 2026.pdf")
 SCREENSHOT_DIR = os.path.join(project_root, "data", "screenshots")
 
@@ -151,9 +151,9 @@ async def _fill_form_fields(page, company):
             elif "linkedin" in combined:
                 await _safe_fill(inp, CANDIDATE_LINKEDIN)
             elif "github" in combined:
-                await _safe_fill(inp, "https://github.com/abhisheksingh22se")
+                await _safe_fill(inp, "https://github.com/username")
             elif "website" in combined or "portfolio" in combined:
-                await _safe_fill(inp, "https://abhishek-ops.vercel.app")
+                await _safe_fill(inp, "https://portfolio.example.com")
             elif "notice" in combined or "start" in combined:
                 await _safe_fill(inp, "Immediately")
             elif "visa" in combined or "sponsor" in combined:

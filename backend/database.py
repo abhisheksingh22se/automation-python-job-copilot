@@ -67,7 +67,7 @@ def init_db():
                 ai_provider="internal_llm",
                 imap_server="imap.gmail.com",
                 imap_port=993,
-                imap_username=os.environ.get("CANDIDATE_EMAIL", "abhisheksingh22se@gmail.com"),
+                imap_username=os.environ.get("CANDIDATE_EMAIL", "candidate@example.com"),
                 imap_enabled=True,
                 stealth_delay_sec=1.5,
                 linkedin_li_at_cookie=os.environ.get("LINKEDIN_LI_AT_COOKIE", ""),

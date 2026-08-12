@@ -23,14 +23,14 @@ class UserProfile(Base):
     __tablename__ = "user_profiles"
 
     id = Column(Integer, primary_key=True, index=True)
-    full_name = Column(String(120), default="Abhishek Kumar Singh")
-    email = Column(String(120), default="abhisheksingh22se@gmail.com")
-    phone = Column(String(50), default="+1 (334) 807-6582")
+    full_name = Column(String(120), default="Jane Doe")
+    email = Column(String(120), default="candidate@example.com")
+    phone = Column(String(50), default="+1 (555) 000-0000")
     location = Column(String(120), default="Remote (Worldwide / US / APAC)")
     headline = Column(String(255), default="DevSecOps Engineer & SRE | Cloud, Kubernetes & Web3 Security")
-    linkedin_url = Column(String(255), default="https://linkedin.com/in/abhisheksingh22sep")
-    github_url = Column(String(255), default="https://github.com/abhisheksingh22se")
-    portfolio_url = Column(String(255), default="https://abhishek-ops.vercel.app")
+    linkedin_url = Column(String(255), default="https://linkedin.com/in/username")
+    github_url = Column(String(255), default="https://github.com/username")
+    portfolio_url = Column(String(255), default="https://portfolio.example.com")
     summary = Column(
         Text,
         default=(
@@ -232,7 +232,7 @@ class EmailSyncLog(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     sender = Column(String(200), nullable=False)
-    recipient = Column(String(200), default="abhisheksingh22se@gmail.com")
+    recipient = Column(String(200), default="candidate@example.com")
     subject = Column(String(300), nullable=False)
     snippet = Column(Text, nullable=False)
     full_body = Column(Text, default="")
