@@ -23,7 +23,7 @@ class EmailTrackerAgent:
         "INTERVIEW": [
             r"\binterview invitation\b", r"\bwould like to invite you\b", r"\bschedule a (call|chat|interview|conversation)\b",
             r"\bcalendly\.com\b", r"\btechnical interview\b", r"\bhiring manager screen\b", r"\bvideo call\b",
-            r"\binvite you to explore\b", r"\bnext step(s)?\b"
+            r"\binvite you to explore\b"
         ],
         "ASSESSMENT": [
             r"\bonline assessment\b", r"\bhackerrank\b", r"\bcodility\b", r"\bcoding challenge\b",
@@ -32,7 +32,8 @@ class EmailTrackerAgent:
         "CONFIRMATION": [
             r"\bapplication received\b", r"\bthank(s)? you for applying\b", r"\bsuccessfully submitted\b",
             r"\bwe have received your application\b", r"\bapplication confirmation\b",
-            r"\bthank(s)? you for your application\b", r"\bthanks for applying\b"
+            r"\bthank(s)? you for your application\b", r"\bthanks for applying\b",
+            r"\byour application was sent\b"
         ],
         "REJECTION": [
             r"\bunfortunately\b", r"\bdecided to move forward with other\b", r"\bnot moving forward\b",
@@ -176,7 +177,7 @@ class EmailTrackerAgent:
             mail_ids = messages[0].split()
             
             processed = 0
-            for m_id in mail_ids[-300:]:  # Scan the last 300 emails in the inbox
+            for m_id in mail_ids[-800:]:  # Scan the last 800 emails in the inbox
                 res, msg_data = mail.fetch(m_id, "(RFC822)")
                 for response_part in msg_data:
                     if isinstance(response_part, tuple):
