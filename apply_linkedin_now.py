@@ -9,6 +9,7 @@ import sys
 sys.stdout.reconfigure(line_buffering=True)
 import re
 import asyncio
+import random
 from datetime import datetime
 
 project_root = os.path.abspath(os.path.dirname(__file__))
@@ -446,7 +447,7 @@ async def apply_from_search(page, query, max_applies=3):
 
         try:
             await easy_apply_btn.click()
-            await asyncio.sleep(2.5)
+            await asyncio.sleep(random.uniform(3.0, 6.0))
         except Exception as e:
             print(f"    SKIP: Could not click Easy Apply: {e}")
             continue
@@ -478,7 +479,7 @@ async def apply_from_search(page, query, max_applies=3):
             print(f"    SUBMITTING application to {card_company}...")
             try:
                 await submit_btn.click()
-                await asyncio.sleep(3.0)
+                await asyncio.sleep(random.uniform(4.0, 7.0))
             except Exception:
                 pass
 
@@ -500,7 +501,7 @@ async def apply_from_search(page, query, max_applies=3):
                     await dismiss.click()
                 except Exception:
                     pass
-            await asyncio.sleep(2.0)
+            await asyncio.sleep(random.uniform(6.0, 12.0))
         else:
             try:
                 await page.screenshot(path=ss_path, full_page=False)
@@ -635,7 +636,9 @@ async def main():
         all_applied.extend(results)
         if results:
             print(f"\n  Applied to {len(results)} jobs for '{query}'")
-        await asyncio.sleep(3.0)
+        delay = random.randint(20, 45)
+        print(f"  Waiting {delay} seconds before searching next query...", flush=True)
+        await asyncio.sleep(delay)
 
     print("\n" + "=" * 65)
     print(f"  Campaign Complete!")
