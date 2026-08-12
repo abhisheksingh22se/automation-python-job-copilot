@@ -145,7 +145,7 @@ async def _fill_form_fields(page, company):
             elif "city" in combined or "location" in combined:
                 await _safe_fill(inp, "Remote")
             elif "salary" in combined or "compensation" in combined or "pay" in combined:
-                await _safe_fill(inp, "120000")
+                await _safe_fill(inp, "65000")
             elif "gpa" in combined or "grade" in combined:
                 await _safe_fill(inp, "3.7")
             elif "linkedin" in combined:
@@ -157,7 +157,7 @@ async def _fill_form_fields(page, company):
             elif "notice" in combined or "start" in combined:
                 await _safe_fill(inp, "Immediately")
             elif "visa" in combined or "sponsor" in combined:
-                await _safe_fill(inp, "Yes")
+                await _safe_fill(inp, "No")
             else:
                 await _safe_fill(inp, "1")
         except Exception:
@@ -204,7 +204,27 @@ async def _fill_form_fields(page, company):
                     await no_radio.check()
                     continue
 
-            if is_auth_question or is_willing_question:
+            is_sponsor_question = any(k in fieldset_text for k in ["sponsorship", "sponsor", "visa"])
+            is_us_auth = any(k in fieldset_text for k in ["united states", " u.s.", " us ", "in the us"])
+
+            if is_sponsor_question:
+                no_radio = await fieldset.query_selector("input[type='radio'][value='No'], input[type='radio'][value='no']")
+                if no_radio:
+                    await no_radio.check()
+                    continue
+
+            if is_auth_question:
+                if is_us_auth:
+                    no_radio = await fieldset.query_selector("input[type='radio'][value='No'], input[type='radio'][value='no']")
+                    if no_radio:
+                        await no_radio.check()
+                else:
+                    yes_radio = await fieldset.query_selector("input[type='radio'][value='Yes'], input[type='radio'][value='yes']")
+                    if yes_radio:
+                        await yes_radio.check()
+                continue
+
+            if is_willing_question:
                 yes_radio = await fieldset.query_selector(
                     "input[type='radio'][value='Yes'], input[type='radio'][value='yes']"
                 )
@@ -412,6 +432,11 @@ async def apply_from_search(page, query, max_applies=3):
         card_company = lines[1] if len(lines) > 1 else "Unknown"
 
         if any(skip in card_text.lower() for skip in ["on-site", "hybrid", "in-office"]):
+            continue
+
+        card_title_lower = card_title.lower()
+        if any(skip in card_title_lower for skip in ["senior", "sr", "sr.", "lead", "principal", "manager", "director", "head"]):
+            print(f"\n  [{i+1}] SKIP: {card_title} (Senior/Lead role)")
             continue
 
         print(f"\n  [{i+1}] {card_title} at {card_company}")

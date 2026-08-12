@@ -102,7 +102,7 @@ class ResumeParser:
         # 7. Work Experiences
         experience = [
             {
-                "title": "Senior Software Engineer",
+                "title": "Cloud & DevSecOps Engineer",
                 "company": "Distributed Tech Systems",
                 "period": "2022 - Present",
                 "location": "Remote",
