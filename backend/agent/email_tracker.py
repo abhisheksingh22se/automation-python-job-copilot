@@ -93,19 +93,26 @@ class EmailTrackerAgent:
             EmailSyncLog.subject == subject
         ).first()
 
+        logged = False
         if not existing:
-            log_entry = EmailSyncLog(
-                sender=sender,
-                recipient="alex.morgan.dev@gmail.com",
-                subject=subject,
-                snippet=snippet,
-                full_body=full_body,
-                classification=classification,
-                matched_job_id=matched_job.id if matched_job else None,
-                matched_company=company_name,
-                received_at=received_at or datetime.now(timezone.utc),
-            )
-            db.add(log_entry)
+            # ONLY save to DB if it matches a job application or has a recruiter classification
+            if classification != "GENERAL" or matched_job is not None:
+                profile = db.query(UserProfile).first()
+                recipient_email = profile.email if profile else "candidate@email.com"
+                
+                log_entry = EmailSyncLog(
+                    sender=sender,
+                    recipient=recipient_email,
+                    subject=subject,
+                    snippet=snippet,
+                    full_body=full_body,
+                    classification=classification,
+                    matched_job_id=matched_job.id if matched_job else None,
+                    matched_company=company_name,
+                    received_at=received_at or datetime.now(timezone.utc),
+                )
+                db.add(log_entry)
+                logged = True
 
         # Update application status if high confidence transition
         status_updated = False
@@ -141,6 +148,7 @@ class EmailTrackerAgent:
             "status_updated": status_updated,
             "new_status": new_status,
             "subject": subject,
+            "logged": logged,
         }
 
     @classmethod
@@ -161,12 +169,12 @@ class EmailTrackerAgent:
             mail.login(settings.imap_username, settings.imap_password)
             mail.select("inbox")
 
-            # Search recent emails
-            status, messages = mail.search(None, '(OR (SUBJECT "application") (SUBJECT "interview"))')
+            # Search all recent emails
+            status, messages = mail.search(None, "ALL")
             mail_ids = messages[0].split()
             
             processed = 0
-            for m_id in mail_ids[-15:]:  # Last 15 relevant emails
+            for m_id in mail_ids[-40:]:  # Scan the last 40 emails in the inbox
                 res, msg_data = mail.fetch(m_id, "(RFC822)")
                 for response_part in msg_data:
                     if isinstance(response_part, tuple):
@@ -189,12 +197,13 @@ class EmailTrackerAgent:
                             body = msg.get_payload(decode=True).decode(errors="ignore")
 
                         snippet = body[:250].replace("\n", " ").strip() if body else subject
-                        cls.process_and_sync_email(db, sender, subject, snippet, body)
-                        processed += 1
+                        res_dict = cls.process_and_sync_email(db, sender, subject, snippet, body)
+                        if res_dict.get("logged") or res_dict.get("status_updated"):
+                            processed += 1
 
             mail.close()
             mail.logout()
-            return {"success": True, "synced_count": processed, "message": f"Successfully synced {processed} emails from {settings.imap_username}"}
+            return {"success": True, "synced_count": processed, "message": f"Successfully synced {processed} job-related emails from {settings.imap_username}"}
 
         except Exception as e:
             return {"success": False, "error": str(e), "message": f"IMAP sync failed: {str(e)}"}
