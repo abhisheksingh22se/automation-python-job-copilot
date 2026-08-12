@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApplyFlow AI — Autonomous Multi-Platform Agentic Job Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/index.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-bolt-lightning"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>ApplyFlow<span>.ai</span></h2>
+                    <p>Agentic Job Copilot</p>
+                </div>
+            </div>
+
+            <div class="agent-pulse-pill" id="agent-status-pill">
+                <span class="pulse-dot"></span>
+                <span id="agent-status-text">Agent Core: Ready</span>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="overview">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Command Center</span>
+                </button>
+                <button class="nav-item" data-tab="linkedin">
+                    <i class="fa-brands fa-linkedin text-cyan"></i>
+                    <span>LinkedIn Copilot</span>
+                    <span class="badge badge-cyan" id="linkedin-nav-status">Auto</span>
+                </button>
+                <button class="nav-item" data-tab="scout">
+                    <i class="fa-solid fa-compass"></i>
+                    <span>Job Scout & Parser</span>
+                </button>
+                <button class="nav-item" data-tab="kanban">
+                    <i class="fa-solid fa-table-columns"></i>
+                    <span>Application Pipeline</span>
+                    <span class="badge-count" id="kanban-badge-count">6</span>
+                </button>
+                <button class="nav-item" data-tab="terminal">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span>Live Agent Console</span>
+                    <span class="live-dot"></span>
+                </button>
+                <button class="nav-item" data-tab="emails">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                    <span>Recruiter Email Sync</span>
+                    <span class="badge-count" id="email-badge-count">4</span>
+                </button>
+                <button class="nav-item" data-tab="profile">
+                    <i class="fa-solid fa-user-astronaut"></i>
+                    <span>Profile & Knowledge</span>
+                </button>
+                <button class="nav-item" data-tab="settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>System Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-mini-card">
+                    <div class="user-avatar" id="sidebar-user-initials">AS</div>
+                    <div class="user-info">
+                        <h4 id="sidebar-user-name">Abhishek Kumar Singh</h4>
+                        <p id="sidebar-user-role">DevSecOps Engineer & SRE</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top App Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <h1 id="page-title">Command Center</h1>
+                        <span class="badge badge-emerald"><i class="fa-solid fa-house-laptop"></i> 100% Remote Focus Active</span>
+                    </div>
+                    <p id="page-subtitle">Real-time autonomous remote job applications and response tracking</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn btn-outline" id="btn-quick-sync-emails">
+                        <i class="fa-solid fa-rotate"></i> Sync Inboxes
+                    </button>
+                    <button class="btn btn-primary" id="btn-trigger-batch">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Run Remote Auto-Apply
+                    </button>
+                    <div class="ws-indicator" id="ws-indicator" title="WebSocket Live Stream Status">
+                        <span class="ws-dot"></span> Live
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: COMMAND CENTER / OVERVIEW -->
+            <section class="tab-pane active" id="tab-overview">
+
+                <!-- Master Resume Onboarding & Launchpad Hub -->
+                <div class="glass-card mb-6 resume-launchpad-card">
+                    <div class="launchpad-grid">
+                        <div class="launchpad-left">
+                            <div class="badge badge-cyan mb-2"><i class="fa-solid fa-cloud-arrow-up"></i> STEP 1: SUBMIT YOUR BASE RESUME</div>
+                            <h2>Submit Your Master Resume & Activate Agents</h2>
+                            <p class="text-sm text-muted mb-4">
+                                Upload your base PDF/TXT resume. ApplyFlow will parse your experience, extract core skills, tailor ATS materials, and immediately begin applying to verified <strong>100% Remote</strong> opportunities on your behalf.
+                            </p>
+
+                            <div class="resume-drop-zone" id="resume-drop-zone">
+                                <i class="fa-solid fa-file-arrow-up text-cyan"></i>
+                                <div>
+                                    <strong>Drag & Drop your Resume PDF here</strong>
+                                    <span>or click to browse from your computer</span>
+                                </div>
+                                <input type="file" id="input-resume-file" accept=".pdf,.txt,.doc,.docx" style="display:none;" />
+                            </div>
+
+                            <div class="resume-alt-actions mt-3">
+                                <button class="btn-link text-xs" onclick="app.openPasteResumeModal()">
+                                    <i class="fa-solid fa-paste"></i> Or Paste Resume Text Manually
+                                </button>
+                                <span class="text-xs text-muted" id="active-resume-status">&bull; Currently using CV: <strong>Abhishek Kumar Singh</strong> (DevSecOps, Kubernetes, AWS)</span>
+                            </div>
+                        </div>
+
+                        <div class="launchpad-right">
+                            <div class="badge badge-purple mb-2"><i class="fa-solid fa-rocket"></i> STEP 2: LAUNCH AGENTS</div>
+                            <h3>Autonomous Remote Job Campaign</h3>
+                            <p class="text-xs text-muted mb-3">
+                                Configured to filter only <strong>100% Remote</strong> engineering roles.
+                            </p>
+
+                            <div class="form-group mb-3">
+                                <label class="text-xs">Primary Role / Skills Target</label>
+                                <input type="text" id="campaign-query" placeholder="e.g. DevSecOps, Kubernetes, SRE, Cloud AWS..." value="DevSecOps Kubernetes AWS" />
+                            </div>
+
+                            <button class="btn btn-primary w-full launch-campaign-btn" id="btn-start-remote-campaign">
+                                <i class="fa-solid fa-bolt-lightning"></i> 🚀 Launch Remote Job Campaign
+                            </button>
+                            <div class="text-center mt-2">
+                                <span class="text-xs text-muted">Playwright browser agent will scout, customize, and apply in real-time</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card cyan">
+                        <div class="metric-header">
+                            <span class="metric-title">Jobs Scouted</span>
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                        <div class="metric-value" id="stat-total-jobs">0</div>
+                        <div class="metric-subtext">Across Greenhouse, Lever, LinkedIn</div>
+                    </div>
+
+                    <div class="metric-card indigo">
+                        <div class="metric-header">
+                            <span class="metric-title">Applications Submitted</span>
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </div>
+                        <div class="metric-value" id="stat-total-applied">0</div>
+                        <div class="metric-subtext"><span class="text-success" id="stat-applied-sub">100% automated</span> with tailored PDFs</div>
+                    </div>
+
+                    <div class="metric-card emerald">
+                        <div class="metric-header">
+                            <span class="metric-title">Active Interviews</span>
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div class="metric-value" id="stat-interviews">0</div>
+                        <div class="metric-subtext">Verified via Recruiter Email Sync</div>
+                    </div>
+
+                    <div class="metric-card amber">
+                        <div class="metric-header">
+                            <span class="metric-title">Response Rate</span>
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div class="metric-value" id="stat-response-rate">0%</div>
+                        <div class="metric-subtext">Assessments, Interviews & Offers</div>
+                    </div>
+                </div>
+
+                <!-- Live Quick Action & Status Hub -->
+                <div class="dashboard-split">
+                    <!-- Left: Active Pipeline Stages -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-diagram-project"></i> Application Funnel Distribution</h3>
+                            <button class="btn btn-sm btn-ghost" onclick="app.switchTab('kanban')">View Board &rarr;</button>
+                        </div>
+                        <div class="stage-progress-container" id="overview-stage-bars">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Quick Live Simulation & Agent Controls -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-flask-vial"></i> Live Recruiter Event Simulator</h3>
+                            <span class="badge badge-purple">Real-Time Demo</span>
+                        </div>
+                        <p class="card-desc">Simulate recruiter emails to watch the status sync and Kanban board react in real-time:</p>
+                        <div class="simulation-triggers">
+                            <button class="sim-btn" onclick="app.simulateEmail('anthropic_interview')">
+                                <i class="fa-solid fa-calendar text-emerald"></i>
+                                <div>
+                                    <strong>Anthropic</strong>
+                                    <span>Interview Invitation</span>
+                                </div>
+                            </button>
+                            <button class="sim-btn" onclick="app.simulateEmail('stripe_assessment')">
+                                <i class="fa-solid fa-code text-indigo"></i>
+                                <div>
+                                    <strong>Stripe</strong>
+                                    <span>HackerRank Assessment</span>
+                                </div>
+                            </button>
+                            <button class="sim-btn" onclick="app.simulateEmail('linear_offer')">
+                                <i class="fa-solid fa-trophy text-amber"></i>
+                                <div>
+                                    <strong>Linear</strong>
+                                    <span>Formal Offer Letter</span>
+                                </div>
+                            </button>
+                            <button class="sim-btn" onclick="app.simulateEmail('datadog_rejection')">
+                                <i class="fa-solid fa-circle-xmark text-rose"></i>
+                                <div>
+                                    <strong>Datadog</strong>
+                                    <span>Status Update</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Emails Preview -->
+                <div class="glass-card mt-6">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Recruiter Updates</h3>
+                        <button class="btn btn-sm btn-ghost" onclick="app.switchTab('emails')">View All Inboxes &rarr;</button>
+                    </div>
+                    <div class="email-preview-list" id="overview-email-list">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: LINKEDIN DIRECT COPILOT -->
+            <section class="tab-pane" id="tab-linkedin">
+                <div class="dashboard-split mb-6">
+                    <!-- Left: LinkedIn Authentication & Setup Guide -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-brands fa-linkedin text-cyan"></i> LinkedIn Account Connection</h3>
+                            <span class="badge badge-emerald" id="linkedin-conn-badge">Ready / Configured</span>
+                        </div>
+                        <p class="text-xs text-muted mb-4">
+                            Connect your LinkedIn account so ApplyFlow can search 100% remote jobs and execute Easy Apply applications on your behalf.
+                        </p>
+
+                        <div class="form-group mb-3">
+                            <label class="text-xs flex-between">
+                                <span>LinkedIn <code>li_at</code> Session Cookie (Recommended & Safest)</span>
+                                <a href="javascript:void(0)" class="btn-link text-xs" onclick="app.toggleCookieGuide()">How to get li_at?</a>
+                            </label>
+                            <input type="password" id="set-linkedin-cookie" placeholder="Paste your li_at session cookie here..." />
+                        </div>
+
+                        <!-- Mini Cookie Tutorial Guide Box -->
+                        <div class="cookie-guide-box" id="cookie-guide-box" style="display:none;">
+                            <strong><i class="fa-solid fa-circle-info text-cyan"></i> How to get your LinkedIn <code>li_at</code> cookie (30 seconds):</strong>
+                            <ol class="text-xs text-muted mt-2" style="padding-left:18px;">
+                                <li>Open <strong>LinkedIn.com</strong> in your browser (Chrome/Edge/Firefox) and log in.</li>
+                                <li>Press <code>F12</code> (or right-click &rarr; <em>Inspect</em>) &rarr; Go to the <strong>Application</strong> (or <strong>Storage</strong>) tab.</li>
+                                <li>Under <strong>Cookies</strong>, select <code>https://www.linkedin.com</code>.</li>
+                                <li>Find the cookie named <strong><code>li_at</code></strong> &rarr; Double click & copy its value.</li>
+                                <li>Paste it above! (This allows the agent to navigate LinkedIn stealthily without passwords or CAPTCHAs).</li>
+                            </ol>
+                        </div>
+
+                        <div class="form-row mt-3">
+                            <div class="form-group">
+                                <label class="text-xs">LinkedIn Email (Alternative)</label>
+                                <input type="text" id="set-linkedin-user" placeholder="your.email@example.com" />
+                            </div>
+                            <div class="form-group">
+                                <label class="text-xs">LinkedIn Password</label>
+                                <input type="password" id="set-linkedin-pass" placeholder="••••••••••••" />
+                            </div>
+                        </div>
+
+                        <div class="flex-between mt-3">
+                            <button class="btn btn-outline btn-sm" id="btn-save-linkedin-creds" onclick="app.saveLinkedInCreds()">
+                                <i class="fa-solid fa-floppy-disk"></i> Save LinkedIn Session
+                            </button>
+                            <button class="btn btn-primary btn-sm" id="btn-test-linkedin-conn" onclick="app.testLinkedInConnection()">
+                                <i class="fa-solid fa-shield-halved"></i> Test Connection
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Search Controls & Launch Action -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-sliders text-cyan"></i> Remote Search Criteria & Automation</h3>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="text-xs">Job Title / Keywords to Search</label>
+                            <input type="text" id="linkedin-search-query" placeholder="e.g. Python AI Engineer, Full Stack React, FastAPI Backend" value="Python AI Engineer" />
+                        </div>
+
+                        <div class="form-row mb-3">
+                            <div class="form-group">
+                                <label class="text-xs">Date Posted</label>
+                                <select id="linkedin-date-filter">
+                                    <option value="past_24h">Past 24 Hours</option>
+                                    <option value="past_week" selected>Past Week</option>
+                                    <option value="past_month">Past Month</option>
+                                    <option value="any">Any Time</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="text-xs">Location Filter</label>
+                                <input type="text" value="100% Remote (f_WT=2)" disabled style="opacity:0.8;color:#34d399;" />
+                            </div>
+                        </div>
+
+                        <div class="toggle-setting-row mb-4">
+                            <div>
+                                <strong class="text-sm">Easy Apply Only</strong>
+                                <p class="text-xs text-muted">Only target jobs with 1-click LinkedIn Easy Apply forms.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="linkedin-easy-apply-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <button class="btn btn-outline" id="btn-linkedin-scout" onclick="app.searchLinkedInJobs()">
+                                <i class="fa-solid fa-magnifying-glass"></i> Search LinkedIn Remote
+                            </button>
+                            <button class="btn btn-primary" id="btn-linkedin-batch-apply" onclick="app.batchApplyLinkedIn()">
+                                <i class="fa-brands fa-linkedin"></i> Auto-Apply to Matches
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discovered LinkedIn Remote Jobs Grid -->
+                <div class="section-subhead mt-6">
+                    <h2><i class="fa-brands fa-linkedin text-cyan"></i> LinkedIn Remote Opportunities (Easy Apply)</h2>
+                    <span class="badge badge-cyan" id="linkedin-jobs-count">0 Positions</span>
+                </div>
+
+                <div class="job-cards-grid" id="linkedin-jobs-grid">
+                    <!-- Injected via JS -->
+                </div>
+            </section>
+
+            <!-- TAB 2: JOB SCOUT & PARSER -->
+            <section class="tab-pane" id="tab-scout">
+                <div class="scout-header-card glass-card">
+                    <div class="scout-grid">
+                        <div class="scout-input-box">
+                            <label><i class="fa-solid fa-link"></i> Import Job Posting by URL (Greenhouse, Lever, LinkedIn, Indeed, Career Site)</label>
+                            <div class="input-with-button">
+                                <input type="url" id="input-import-url" placeholder="https://boards.greenhouse.io/company/jobs/12345 or https://jobs.lever.co/..." />
+                                <button class="btn btn-primary" id="btn-import-url">
+                                    <i class="fa-solid fa-brain"></i> Parse & Match
+                                </button>
+                            </div>
+                        </div>
+                        <div class="scout-or-divider">OR</div>
+                        <div class="scout-manual-btn-box">
+                            <label>Add Target Listing Manually</label>
+                            <button class="btn btn-outline w-full" onclick="app.openNewJobModal()">
+                                <i class="fa-solid fa-plus"></i> Create Custom Job Listing
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Job Search Discovery Bar -->
+                    <div class="live-scout-search-bar mt-4">
+                        <label><i class="fa-solid fa-satellite-dish text-cyan"></i> Live Job Board Discovery Engine (RemoteOK, Public APIs, Tech Feeds)</label>
+                        <div class="input-with-button">
+                            <input type="text" id="input-live-query" placeholder="Search keywords e.g. Python, AI Agent, Full Stack, FastAPI, React..." />
+                            <button class="btn btn-primary" id="btn-live-search">
+                                <i class="fa-solid fa-radar"></i> Discover Live Roles
+                            </button>
+                        </div>
+                        <div class="quick-tags-row mt-2">
+                            <span class="text-xs text-muted">Quick Searches:</span>
+                            <button class="tag-search-btn" onclick="app.searchLiveJobs('Python AI')">Python AI</button>
+                            <button class="tag-search-btn" onclick="app.searchLiveJobs('FastAPI')">FastAPI Backend</button>
+                            <button class="tag-search-btn" onclick="app.searchLiveJobs('TypeScript')">Full Stack TypeScript</button>
+                            <button class="tag-search-btn" onclick="app.searchLiveJobs('Distributed Systems')">Distributed Systems</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discovered Live Positions Container (if searched) -->
+                <div id="live-discovered-container" style="display:none;" class="mt-6">
+                    <div class="section-subhead">
+                        <h2><i class="fa-solid fa-bolt text-amber"></i> Discovered Live Job Postings</h2>
+                        <button class="btn btn-sm btn-ghost" onclick="document.getElementById('live-discovered-container').style.display='none'">Dismiss</button>
+                    </div>
+                    <div class="job-cards-grid" id="live-discovered-grid"></div>
+                </div>
+
+                <!-- Scouted Jobs Grid -->
+                <div class="section-subhead mt-6">
+                    <h2>Tracked Opportunities & Match Analysis</h2>
+                    <span class="badge badge-cyan" id="scout-jobs-count">0 Positions</span>
+                </div>
+
+                <div class="job-cards-grid" id="scout-jobs-grid">
+                    <!-- Injected via JS -->
+                </div>
+            </section>
+
+            <!-- TAB 3: APPLICATION KANBAN PIPELINE -->
+            <section class="tab-pane" id="tab-kanban">
+                <div class="kanban-controls">
+                    <div class="kanban-stats-summary" id="kanban-summary-text">
+                        Showing all 6 active applications
+                    </div>
+                    <div class="kanban-actions">
+                        <button class="btn btn-sm btn-outline" onclick="app.loadApplications()">
+                            <i class="fa-solid fa-rotate"></i> Refresh Board
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kanban-board">
+                    <!-- Column: Saved / Wishlist -->
+                    <div class="kanban-column" data-stage="WISHLIST">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="stage-dot stage-wishlist"></span>
+                                <h4>Wishlist</h4>
+                            </div>
+                            <span class="column-count" id="count-WISHLIST">0</span>
+                        </div>
+                        <div class="column-cards" id="col-WISHLIST"></div>
+                    </div>
+
+                    <!-- Column: Review Queue -->
+                    <div class="kanban-column" data-stage="REVIEW_QUEUE">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="stage-dot stage-review"></span>
+                                <h4>Review Queue</h4>
+                            </div>
+                            <span class="column-count" id="count-REVIEW_QUEUE">0</span>
+                        </div>
+                        <div class="column-cards" id="col-REVIEW_QUEUE"></div>
+                    </div>
+
+                    <!-- Column: Applying (Active) -->
+                    <div class="kanban-column" data-stage="APPLYING">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="stage-dot stage-applying animate-pulse"></span>
+                                <h4>Applying (Active)</h4>
+                            </div>
+                            <span class="column-count" id="count-APPLYING">0</span>
+                        </div>
+                        <div class="column-cards" id="col-APPLYING"></div>
+                    </div>
+
+                    <!-- Column: Applied -->
+                    <div class="kanban-column" data-stage="APPLIED">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="stage-dot stage-applied"></span>
+                                <h4>Applied</h4>
+                            </div>
+                            <span class="column-count" id="count-APPLIED">0</span>
+                        </div>
+                        <div class="column-cards" id="col-APPLIED"></div>
+                    </div>
+
+                    <!-- Column: Assessment -->
+                    <div class="kanban-column" data-stage="ASSESSMENT">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="stage-dot stage-assessment"></span>
+                                <h4>Assessment / OA</h4>
+                            </div>
+                            <span class="column-count" id="count-ASSESSMENT">0</span>
+                        </div>
+                        <div class="column-cards" id="col-ASSESSMENT"></div>
+                    </div>
+
+                    <!-- Column: Interviewing -->
+                    <div class="kanban-column" data-stage="INTERVIEW">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="stage-dot stage-interview"></span>
+                                <h4>Interviewing</h4>
+                            </div>
+                            <span class="column-count" id="count-INTERVIEW">0</span>
+                        </div>
+                        <div class="column-cards" id="col-INTERVIEW"></div>
+                    </div>
+
+                    <!-- Column: Offer -->
+                    <div class="kanban-column" data-stage="OFFER">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="stage-dot stage-offer"></span>
+                                <h4>Offer Extended</h4>
+                            </div>
+                            <span class="column-count" id="count-OFFER">0</span>
+                        </div>
+                        <div class="column-cards" id="col-OFFER"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: LIVE AGENT TERMINAL -->
+            <section class="tab-pane" id="tab-terminal">
+                <div class="terminal-container glass-card">
+                    <div class="terminal-topbar">
+                        <div class="terminal-dots">
+                            <span class="term-dot red"></span>
+                            <span class="term-dot yellow"></span>
+                            <span class="term-dot green"></span>
+                        </div>
+                        <div class="terminal-title">
+                            <i class="fa-solid fa-terminal"></i> ApplyFlow Playwright Stealth Engine Live Stream
+                        </div>
+                        <div class="terminal-actions">
+                            <button class="btn btn-sm btn-ghost" onclick="app.clearTerminalLogs()">Clear Log</button>
+                        </div>
+                    </div>
+                    <div class="terminal-body" id="terminal-stream">
+                        <div class="term-line info">[SYSTEM] ApplyFlow Agent Orchestrator initialized.</div>
+                        <div class="term-line info">[SYSTEM] Chromium stealth browser engine ready for automation.</div>
+                        <div class="term-line info">[SYSTEM] IMAP email monitor active. Listening for recruiter status updates...</div>
+                    </div>
+                </div>
+
+                <!-- Live Proof Screenshot Showcase -->
+                <div class="glass-card mt-6">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-camera"></i> Submission Proof Screenshots</h3>
+                        <span class="text-muted text-sm">Automated visual proof captured on submission</span>
+                    </div>
+                    <div class="screenshots-gallery" id="screenshots-gallery">
+                        <div class="empty-placeholder">
+                            <i class="fa-solid fa-image"></i>
+                            <p>Application proof screenshots will appear here in real-time as the agent applies.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: RECRUITER EMAIL SYNC -->
+            <section class="tab-pane" id="tab-emails">
+                <div class="email-sync-header glass-card">
+                    <div class="email-sync-status">
+                        <div class="sync-icon">
+                            <i class="fa-solid fa-inbox"></i>
+                        </div>
+                        <div>
+                            <h3>Recruiter Inbox Monitor</h3>
+                            <p id="email-inbox-user-display">Connected: alex.morgan.dev@gmail.com (IMAP SSL)</p>
+                        </div>
+                    </div>
+                    <div class="email-sync-actions">
+                        <button class="btn btn-primary" id="btn-sync-emails-now">
+                            <i class="fa-solid fa-rotate"></i> Poll Inbox Now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card mt-6">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-envelope-open-text"></i> Classified Recruiter Messages</h3>
+                        <span class="badge badge-indigo" id="email-total-count">0 Messages</span>
+                    </div>
+                    <div class="email-table-container">
+                        <table class="email-table">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Employer</th>
+                                    <th>Subject & Details</th>
+                                    <th>Received</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="email-table-body">
+                                <!-- Injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: PROFILE & KNOWLEDGE BASE -->
+            <section class="tab-pane" id="tab-profile">
+                <form id="profile-form" onsubmit="event.preventDefault(); app.saveProfile();">
+                    <div class="profile-layout">
+                        <!-- Left Column: Personal Info -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-id-card"></i> Candidate Information</h3>
+                            </div>
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="prof-fullname" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Professional Headline</label>
+                                <input type="text" id="prof-headline" required />
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="prof-email" required />
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number</label>
+                                    <input type="tel" id="prof-phone" required />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Location & Work Preference</label>
+                                <input type="text" id="prof-location" required />
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>LinkedIn URL</label>
+                                    <input type="url" id="prof-linkedin" />
+                                </div>
+                                <div class="form-group">
+                                    <label>GitHub URL</label>
+                                    <input type="url" id="prof-github" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Portfolio / Personal Website</label>
+                                <input type="url" id="prof-portfolio" />
+                            </div>
+                            <div class="form-group">
+                                <label>Executive Summary (Base Resume)</label>
+                                <textarea id="prof-summary" rows="4"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Skills, QA Bank, Preferences -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-brain"></i> AI Screening Q&A Bank</h3>
+                            </div>
+                            <div class="form-group">
+                                <label>Core Technical Skills (Comma-separated)</label>
+                                <input type="text" id="prof-skills" placeholder="Python, FastAPI, React, Docker..." />
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Work Authorization</label>
+                                    <input type="text" id="prof-work-auth" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Salary Expectation</label>
+                                    <input type="text" id="prof-salary" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Notice Period / Availability</label>
+                                <input type="text" id="prof-notice" />
+                            </div>
+                            <div class="form-group">
+                                <label>Pre-Answered Screening: "Why this company/role?"</label>
+                                <textarea id="prof-qa-why" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Pre-Answered Screening: "Greatest Technical Achievement"</label>
+                                <textarea id="prof-qa-achievement" rows="3"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-full mt-4">
+                                <i class="fa-solid fa-floppy-disk"></i> Save Profile & Knowledge Base
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TAB 7: SYSTEM SETTINGS -->
+            <section class="tab-pane" id="tab-settings">
+                <form id="settings-form" onsubmit="event.preventDefault(); app.saveSettings();">
+                    <div class="settings-grid">
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-robot"></i> Autonomous Mode & Agent Guardrails</h3>
+                            </div>
+                            <div class="toggle-setting-row">
+                                <div>
+                                    <strong>Fully Autonomous Mode</strong>
+                                    <p>Automatically apply when Job Match Score exceeds minimum threshold without waiting for manual HITL review.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="set-autonomous-mode">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group mt-4">
+                                <label>Minimum Match Score for Auto-Apply (0-100%): <span id="match-score-val" class="font-bold text-cyan">80%</span></label>
+                                <input type="range" id="set-min-match" min="50" max="95" step="5" oninput="document.getElementById('match-score-val').innerText = this.value + '%'">
+                            </div>
+                            <div class="form-group">
+                                <label>Anti-Bot Stealth Delay (seconds per action)</label>
+                                <input type="number" id="set-stealth-delay" step="0.1" min="0.5" max="5.0" />
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-envelope"></i> IMAP Recruiter Email Configuration</h3>
+                            </div>
+                            <div class="toggle-setting-row mb-4">
+                                <div>
+                                    <strong>Live Email Status Sync</strong>
+                                    <p>Poll applicant inbox periodically to automatically detect interviews and update Kanban stages.</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="set-imap-enabled">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>IMAP Server</label>
+                                    <input type="text" id="set-imap-server" placeholder="imap.gmail.com" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Port</label>
+                                    <input type="number" id="set-imap-port" placeholder="993" />
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Username / Email</label>
+                                    <input type="text" id="set-imap-user" placeholder="your.email@gmail.com" />
+                                </div>
+                                <div class="form-group">
+                                    <label>App Password / Token</label>
+                                    <input type="password" id="set-imap-pass" placeholder="••••••••••••" />
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-full mt-4">
+                                <i class="fa-solid fa-floppy-disk"></i> Save System Settings
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: HITL Application Review Studio -->
+    <div class="modal-backdrop" id="hitl-modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <div>
+                    <span class="badge badge-purple">Human-in-the-Loop Review Studio</span>
+                    <h2 id="hitl-job-title">Senior AI Engineer at Anthropic</h2>
+                </div>
+                <button class="modal-close-btn" onclick="app.closeModal('hitl-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="hitl-grid">
+                    <!-- Left: Job Details & Match Summary -->
+                    <div class="hitl-left">
+                        <div class="hitl-section">
+                            <h4>Target Opportunity</h4>
+                            <p class="text-sm text-muted" id="hitl-company-loc">Anthropic &bull; San Francisco, CA &bull; Full-Time</p>
+                            <div class="hitl-match-pill mt-2">
+                                <span class="badge badge-cyan" id="hitl-match-score">96% Match</span>
+                                <span class="text-xs text-muted" id="hitl-platform-tag">Platform: Greenhouse</span>
+                            </div>
+                        </div>
+
+                        <div class="hitl-section mt-4">
+                            <h4>Required Skills & Match Reasons</h4>
+                            <div class="skills-tags-wrap" id="hitl-skills-wrap"></div>
+                            <ul class="reasons-list mt-2" id="hitl-reasons-list"></ul>
+                        </div>
+
+                        <div class="hitl-section mt-4">
+                            <h4>Job Description Snippet</h4>
+                            <div class="jd-snippet-box" id="hitl-jd-snippet"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Editable Tailored Cover Letter & Screening Q&A -->
+                    <div class="hitl-right">
+                        <div class="form-group">
+                            <div class="flex-between">
+                                <label><i class="fa-solid fa-pen-nib"></i> Tailored Role-Specific Cover Letter</label>
+                                <button class="btn-link text-xs" onclick="app.regenerateCoverLetter()">Regenerate with AI</button>
+                            </div>
+                            <textarea id="hitl-cover-letter" rows="8"></textarea>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label><i class="fa-solid fa-comments"></i> Automated Screening Answers</label>
+                            <div id="hitl-custom-answers-container"></div>
+                        </div>
+
+                        <div class="pdf-preview-bar mt-4">
+                            <i class="fa-solid fa-file-pdf text-rose"></i>
+                            <div class="pdf-preview-text">
+                                <strong>Tailored ATS Resume PDF</strong>
+                                <span>Compiled dynamically with matching keywords</span>
+                            </div>
+                            <button class="btn btn-sm btn-outline" id="btn-download-tailored-pdf">
+                                <i class="fa-solid fa-download"></i> Download PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="app.closeModal('hitl-modal')">Cancel</button>
+                <button class="btn btn-outline" id="btn-hitl-save-draft">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Draft
+                </button>
+                <button class="btn btn-primary" id="btn-hitl-approve-apply">
+                    <i class="fa-solid fa-bolt-lightning"></i> Approve & Apply via Browser Agent
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Add New Job Listing Manually -->
+    <div class="modal-backdrop" id="new-job-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Target Job Listing</h2>
+                <button class="modal-close-btn" onclick="app.closeModal('new-job-modal')">&times;</button>
+            </div>
+            <form id="new-job-form" onsubmit="event.preventDefault(); app.submitNewJob();">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Job Title *</label>
+                            <input type="text" id="new-job-title" required placeholder="e.g. Senior Backend Engineer" />
+                        </div>
+                        <div class="form-group">
+                            <label>Company Name *</label>
+                            <input type="text" id="new-job-company" required placeholder="e.g. OpenAI" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="new-job-location" placeholder="Remote / San Francisco, CA" value="Remote" />
+                        </div>
+                        <div class="form-group">
+                            <label>Platform / Career Site</label>
+                            <select id="new-job-platform">
+                                <option value="Greenhouse">Greenhouse</option>
+                                <option value="Lever">Lever</option>
+                                <option value="LinkedIn">LinkedIn</option>
+                                <option value="Indeed">Indeed</option>
+                                <option value="Generic">Direct / Career Portal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Application Portal URL (Optional)</label>
+                        <input type="url" id="new-job-url" placeholder="https://boards.greenhouse.io/..." />
+                    </div>
+                    <div class="form-group">
+                        <label>Job Description & Requirements *</label>
+                        <textarea id="new-job-desc" rows="5" required placeholder="Paste the job responsibilities and technical requirements..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" onclick="app.closeModal('new-job-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Analyze & Save Opportunity
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: View Submission Screenshot Proof -->
+    <div class="modal-backdrop" id="screenshot-modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <div>
+                    <span class="badge badge-emerald">Verified Submission Proof</span>
+                    <h2 id="modal-screenshot-title">Application Proof</h2>
+                </div>
+                <button class="modal-close-btn" onclick="app.closeModal('screenshot-modal')">&times;</button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modal-screenshot-img" src="" alt="Application Proof" class="proof-screenshot-img" />
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Paste Raw Resume Text -->
+    <div class="modal-backdrop" id="paste-resume-modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <div>
+                    <span class="badge badge-cyan">Base Profile Ingestion</span>
+                    <h2>Paste Master Resume Content</h2>
+                </div>
+                <button class="modal-close-btn" onclick="app.closeModal('paste-resume-modal')">&times;</button>
+            </div>
+            <form id="paste-resume-form" onsubmit="event.preventDefault(); app.submitPastedResume();">
+                <div class="modal-body">
+                    <p class="text-sm text-muted mb-3">
+                        Paste the full text of your CV/Resume below. ApplyFlow will automatically extract your contact information, headline, experience bullets, and technical skills to customize 100% remote job applications.
+                    </p>
+                    <div class="form-group">
+                        <textarea id="input-pasted-resume-text" rows="12" required placeholder="Paste your resume here (e.g. John Doe, Senior Python Engineer, Experience, Skills, Education...)"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" onclick="app.closeModal('paste-resume-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Parse Resume & Update Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

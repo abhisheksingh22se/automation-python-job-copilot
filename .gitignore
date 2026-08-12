@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.DS_Store
+.vscode/
+.idea/
+data/*.db
+data/screenshots/*.png
+data/chrome_profile/
+data/chrome_profile_test/
+data/resumes/
+node_modules/
+.pytest_cache/
+*.zip
+scratch/
