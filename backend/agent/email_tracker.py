@@ -178,8 +178,12 @@ class EmailTrackerAgent:
             mail_ids = messages[0].split()
             
             processed = 0
-            for m_id in mail_ids[-150:]:  # Within the last 5 days, scan up to 150 emails
-                res, msg_data = mail.fetch(m_id, "(RFC822)")
+            mail_ids_to_fetch = mail_ids[-1000:]
+            if mail_ids_to_fetch:
+                # Bulk fetch all requested emails in a single network round-trip!
+                fetch_ids = b','.join(mail_ids_to_fetch)
+                res, msg_data = mail.fetch(fetch_ids, "(RFC822)")
+                
                 for response_part in msg_data:
                     if isinstance(response_part, tuple):
                         msg = email.message_from_bytes(response_part[1])
