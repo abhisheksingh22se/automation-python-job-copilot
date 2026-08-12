@@ -49,22 +49,15 @@ class LinkedInAgent:
         try:
             context = await p.chromium.launch_persistent_context(
                 user_data_dir=user_data_dir,
-                channel="chrome" if not is_cloud else None,
                 viewport={"width": 1366, "height": 900},
-                locale="en-US",
-                timezone_id="America/New_York",
                 ignore_https_errors=True,
-                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
                 **launch_args
             )
         except Exception:
             context = await p.chromium.launch_persistent_context(
                 user_data_dir=user_data_dir,
                 viewport={"width": 1366, "height": 900},
-                locale="en-US",
-                timezone_id="America/New_York",
                 ignore_https_errors=True,
-                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
                 **launch_args
             )
             
