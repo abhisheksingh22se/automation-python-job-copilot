@@ -453,7 +453,7 @@ def import_job_by_url(data: ImportUrlRequest, db: Session = Depends(get_db)):
     url = data.url.strip()
     platform = "Generic"
     company = "Target Employer"
-    title = "Senior Software Engineer"
+    title = "Cloud & DevSecOps Engineer"
 
     if "greenhouse.io" in url:
         platform = "Greenhouse"

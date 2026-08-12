@@ -439,6 +439,10 @@ async def apply_from_search(page, query, max_applies=3):
             print(f"\n  [{i+1}] SKIP: {card_title} (Senior/Lead role)")
             continue
 
+        if any(skip in card_title_lower for skip in ["software", "frontend", "front-end", "backend", "back-end", "full stack", "full-stack", "web developer"]):
+            print(f"\n  [{i+1}] SKIP: {card_title} (Software/Web dev role)")
+            continue
+
         print(f"\n  [{i+1}] {card_title} at {card_company}")
 
         try:
