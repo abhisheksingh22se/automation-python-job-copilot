@@ -1,6 +1,7 @@
 import os
 import re
 import asyncio
+import random
 import urllib.parse
 import httpx
 from datetime import datetime, timezone
@@ -490,7 +491,7 @@ class LinkedInAgent:
                         await card.click()
                         clicked_right_card = True
                         await emit("JOB_CARD_CLICK", f"Found and clicked {company} listing.")
-                        await asyncio.sleep(2.5)
+                        await asyncio.sleep(random.uniform(3.0, 5.5))
                         break
                 except Exception:
                     continue
@@ -503,7 +504,7 @@ class LinkedInAgent:
                             await card.click()
                             clicked_right_card = True
                             await emit("JOB_CARD_CLICK", f"Clicked {company} listing (no Easy Apply label).")
-                            await asyncio.sleep(2.5)
+                            await asyncio.sleep(random.uniform(3.0, 5.5))
                             break
                     except Exception:
                         continue
@@ -516,7 +517,7 @@ class LinkedInAgent:
                             await card.click()
                             clicked_right_card = True
                             await emit("JOB_CARD_CLICK", f"Clicked best-match Remote Easy Apply listing.")
-                            await asyncio.sleep(2.5)
+                            await asyncio.sleep(random.uniform(3.0, 5.5))
                             break
                     except Exception:
                         continue
@@ -551,7 +552,7 @@ class LinkedInAgent:
                         await btn.click()
                         easy_apply_clicked = True
                         await emit("EASY_APPLY_CLICK", "Clicked Easy Apply. Processing application form...")
-                        await asyncio.sleep(2.5)
+                        await asyncio.sleep(random.uniform(3.0, 6.0))
                         break
                 except Exception:
                     continue
@@ -577,25 +578,25 @@ class LinkedInAgent:
             if error_el:
                 await emit("WARN", "LinkedIn showed 'error loading application'. Retrying...")
                 await page.reload()
-                await asyncio.sleep(3.0)
+                await asyncio.sleep(random.uniform(4.0, 6.0))
                 for btn_sel in ["button.jobs-apply-button", "button:has-text('Easy Apply')"]:
                     try:
                         btn = await page.query_selector(btn_sel)
                         if btn and await btn.is_visible():
                             await btn.click()
-                            await asyncio.sleep(2.5)
+                            await asyncio.sleep(random.uniform(3.0, 5.0))
                             break
                     except Exception:
                         continue
 
             modal = await page.query_selector(".jobs-easy-apply-modal, .artdeco-modal, [role='dialog']")
             if not modal:
-                await asyncio.sleep(2.0)
+                await asyncio.sleep(random.uniform(2.0, 3.5))
                 modal = await page.query_selector(".jobs-easy-apply-modal, .artdeco-modal, [role='dialog']")
 
             for step_num in range(1, 12):
                 await emit("MODAL_STEP", f"Processing Easy Apply step {step_num}...")
-                await asyncio.sleep(1.2)
+                await asyncio.sleep(random.uniform(1.8, 3.5))
 
                 try:
                     for phone_input in await page.query_selector_all("input[id*='phone'], input[name*='phone'], input[id*='phoneNumber']"):
@@ -618,7 +619,7 @@ class LinkedInAgent:
                         for file_input in await page.query_selector_all("input[type='file']"):
                             try:
                                 await file_input.set_input_files(resume_pdf_path)
-                                await asyncio.sleep(1.0)
+                                await asyncio.sleep(random.uniform(1.5, 3.0))
                             except Exception:
                                 pass
 
@@ -712,7 +713,7 @@ class LinkedInAgent:
                             await emit("SUBMITTING", f"Submitting Easy Apply for {title} at {company}...")
                             try:
                                 await submit_btn.click()
-                                await asyncio.sleep(2.5)
+                                await asyncio.sleep(random.uniform(4.5, 7.5))
                             except Exception:
                                 pass
                             await emit("SUCCESS", f"Submitted LinkedIn Easy Apply for {title} at {company}!")
@@ -741,7 +742,7 @@ class LinkedInAgent:
                             if nav_btn and await nav_btn.is_visible():
                                 await nav_btn.click()
                                 await emit("MODAL_NAV", f"Clicked navigation: {nav_sel.split(':')[-1][:30]}")
-                                await asyncio.sleep(2.0)
+                                await asyncio.sleep(random.uniform(2.5, 4.8))
                                 break
                         except Exception:
                             continue
@@ -754,7 +755,7 @@ class LinkedInAgent:
                     err_msg = str(step_err)
                     if "destroyed" in err_msg or "navigation" in err_msg or "context" in err_msg:
                         await emit("MODAL_NAV_WAIT", "Page navigation or reload detected. Waiting for frame to settle...")
-                        await asyncio.sleep(2.5)
+                        await asyncio.sleep(random.uniform(3.0, 5.0))
                         continue
                     else:
                         raise step_err
